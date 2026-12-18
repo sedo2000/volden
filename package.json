@@ -1,5 +1,5 @@
 {
-  "name": "volden-store",
+  "name": "volden-identity",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -8,10 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
-  "dependencies": {
-    "@supabase/supabase-js": "2.95.0"
-  },
   "devDependencies": {
-    "vite": "7.2.2"
+    "vite": "^7.3.8"
   }
 }
