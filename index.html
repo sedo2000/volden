@@ -55,7 +55,7 @@ body.intro-lock{overflow:hidden}
 
 </style>
 </head>
-<body class="intro-lock"><div class="opening" id="opening" aria-label="VOLDEN identity reveal"><div class="spider-web" aria-hidden="true"><img src="/spider-web.webp" alt="" decoding="async"></div><div class="chain-curtain left"></div><div class="chain-curtain right"></div><div class="opening-mark"><strong>V<span>Ø</span>LDEN</strong><div class="opening-line"></div><small>OWN YOUR DARKNESS</small></div><button class="opening-skip" id="openingSkip">ENTER VOLDEN / SKIP</button></div><div class="topline"></div>
+<body class="intro-lock"><div class="opening" id="opening" aria-label="VOLDEN identity reveal"><div class="spider-web" aria-hidden="true"><img id="webImage" alt="" decoding="async"></div><div class="chain-curtain left"></div><div class="chain-curtain right"></div><div class="opening-mark"><strong>V<span>Ø</span>LDEN</strong><div class="opening-line"></div><small>OWN YOUR DARKNESS</small></div><button class="opening-skip" id="openingSkip">ENTER VOLDEN / SKIP</button></div><div class="topline"></div>
 <header><a class="brand" href="#home">V<span>Ø</span>LDEN</a><nav><a href="#archive" data-en="Archive" data-ar="الأرشيف">Archive</a><a href="#bands" data-en="Icons" data-ar="الفرق">Icons</a><a href="#about" data-en="About" data-ar="عن VOLDEN">About</a></nav><button class="lang" id="lang">العربية</button></header>
 <main>
 <section class="hero" id="home"><div class="hero-image"></div><div class="hero-content"><div class="eyebrow">A VISUAL ARCHIVE / UNDERGROUND CULTURE</div><h1>VOLDEN</h1><div class="hero-rule"></div><div class="hero-sub" data-en="METALHEAD · DARK ART · VISUAL CULTURE" data-ar="ميتال هيد · فن مظلم · ثقافة بصرية">METALHEAD · DARK ART · VISUAL CULTURE</div><a class="enter" href="#archive" data-en="Explore the visuals ↓" data-ar="استكشف الصور ↓">Explore the visuals ↓</a></div><div class="vertical">BORN FROM THE UNDERGROUND</div></section>
@@ -83,8 +83,9 @@ body.intro-lock{overflow:hidden}
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true"><button class="close" id="close" aria-label="Close image">×</button><img id="large" alt=""><div class="lightbox-caption" id="caption"></div></div>
 <script>
 
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
 const opening=$('#opening');function finishOpening(){if(!opening)return;opening.classList.add('done');document.body.classList.remove('intro-lock')}$('#openingSkip').addEventListener('click',finishOpening);window.setTimeout(finishOpening,4700);
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+fetch('/spider-web.webp.b64').then(r=>r.text()).then(data=>{const img=$('#webImage');if(img)img.src='data:image/webp;base64,'+data.trim()}).catch(()=>{});
 $('#lang').addEventListener('click',()=>{const ar=document.documentElement.lang!=='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';$('#lang').textContent=ar?'ENGLISH':'العربية';$$('[data-en]').forEach(e=>e.innerHTML=e.getAttribute(ar?'data-ar':'data-en'))});
 $('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;$$('.filter').forEach(x=>x.classList.toggle('active',x===b));$$('.photo').forEach(p=>p.classList.toggle('hidden',b.dataset.filter!=='all'&&p.dataset.category!==b.dataset.filter))});
 const lb=$('#lightbox');$$('.photo').forEach(p=>p.addEventListener('click',()=>{$('#large').src=p.querySelector('img').src;$('#large').alt=p.querySelector('img').alt;$('#caption').textContent=p.dataset.caption;lb.classList.add('open');document.body.style.overflow='hidden'}));function close(){lb.classList.remove('open');document.body.style.overflow=''}$('#close').onclick=close;lb.addEventListener('click',e=>{if(e.target===lb)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
