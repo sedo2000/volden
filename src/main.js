@@ -1,53 +1,85 @@
-import { createClient } from '@supabase/supabase-js';
-import './styles.css';
+const intro = document.getElementById("intro");
+const landing = document.getElementById("landing");
+const world = document.getElementById("world");
+const skipIntro = document.getElementById("skipIntro");
+const enterSite = document.getElementById("enterSite");
+const musicToggle = document.getElementById("musicToggle");
+const musicLabel = document.getElementById("musicLabel");
+const musicSubLabel = document.getElementById("musicSubLabel");
+const musicState = document.getElementById("musicState");
+const audioStatus = document.getElementById("audioStatus");
+const track = document.getElementById("voldenTrack");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let introDone = false;
+let trackPlaying = false;
+let introTimer;
 
-const cfg={url:import.meta.env.VITE_SUPABASE_URL||'',key:import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||'',wa:'9647825960418'};
-const live=Boolean(cfg.url&&cfg.key),db=live?createClient(cfg.url,cfg.key):null;
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const demo=[
-{id:'d1',code:'VD-001',name:'Vintage Heavy Hoodie',name_en:'Vintage Heavy Hoodie',price:25000,size:'XL / BOXY',category:'hoodies',rarity:'archive_rare',status:'available',image_url:'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85',gallery:[],notes:'Heavy cotton feel · vintage finish'},
-{id:'d2',code:'VD-002',name:'Leather Archive Jacket',name_en:'Leather Archive Jacket',price:42000,size:'L',category:'jackets',rarity:'grade_a',status:'available',image_url:'https://images.unsplash.com/photo-1520975958225-5c3d2b4f6a1c?auto=format&fit=crop&w=900&q=85',gallery:[],notes:'Vintage finish'},
-{id:'d3',code:'VD-003',name:'Graphic Vintage Tee',name_en:'Graphic Vintage Tee',price:18000,size:'M',category:'tees',rarity:'metal_merch',status:'available',image_url:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85',gallery:[],notes:'Soft cotton'},
-{id:'d4',code:'VD-004',name:'Utility Cargo Pants',name_en:'Utility Cargo Pants',price:28000,size:'32',category:'bottoms',rarity:'archive_rare',status:'sold',image_url:'https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=900&q=85',gallery:[],notes:'Relaxed fit'}
-];
-const S={lang:localStorage.getItem('volden-lang')||'ar',products:[],category:'all',rarity:'all',cart:[],user:null,drop:null};
-const words={
-ar:{topline:'الانطلاق من البصرة · توصيل إلى جميع العراق',navArchive:'الأرشيف',navDrops:'الدفعات',navLookbook:'تنسيقات',navAbout:'عن VOLDEN',heroEyebrow:'الأرشيف المستقل / البصرة، العراق',heroDesc:'قطع بالة نادرة وستريت وير داكن. نبحث عن القطع التي تستحق مكاناً في الأرشيف.',explore:'اكتشف الأرشيف',reserveWhatsApp:'احجز عبر واتساب',heroMeta:'قطع مختارة / كميات محدودة',introTitle:'لا نطارد المخزون.<br><span>نبحث عن القطع.</span>',introText:'كل قطعة تدخل VOLDEN يتم اختيارها بعناية. قطع فردية، تفاصيل تستحق أن تُرى، وأرشيف يتغير مع كل دفعة.',discoverArchive:'اكتشف الأرشيف ↗',archiveTitle:'الأرشيف',archiveDesc:'كل قطعة لها رقمها وقصتها. القطعة الواحدة لا تتكرر.',all:'الكل',allRarity:'كل الحالات',loading:'جارٍ تحميل الأرشيف…',archiveFoot:'لا إنتاج جماعي. لا وعود بإعادة التوفر.',dropDesc:'دفعة جديدة قيد التحضير. تابعنا حتى لا تفوتك القطع القادمة.',followDrop:'تابع الدفعة القادمة ↗',countdownNote:'موعد الإطلاق يحدّث من لوحة الإدارة.',lookbookDesc:'أفكار تنسيق من الأرشيف. قطع منفردة، حضور مختلف.',liveTitle:'شاهدها قبل أن تختفي.',liveDesc:'إعلانات الدفعات والبث المباشر والقطع المحدودة عبر إنستغرام.',footerDesc:'قطع بالة نادرة · ستريت وير داكن',footerExplore:'تصفح',footerContact:'تواصل',footerShipping:'التوصيل',footerShippingText:'نبدأ من البصرة ونوصل لكل العراق.',footerLimited:'قطع محدودة — الحجز بالأولوية وتأكيد التوفر من الإدارة.',yourBag:'قائمة الحجز',yourName:'الاسم',phone:'رقم الهاتف',governorate:'المحافظة',address:'منطقة التوصيل / العنوان',total:'المجموع',sendWhatsApp:'إرسال الحجز عبر واتساب ↗',checkoutNote:'سيتم تجهيز رسالة واتساب. الحجز لا يصبح مؤكداً إلا بعد رد الإدارة.',emptyBag:'قائمة الحجز فارغة.',quickReserve:'احجز هذه القطعة',addBag:'أضف للحجز',viewDetails:'تفاصيل القطعة',size:'القياس',condition:'الحالة',notes:'ملاحظات الخامة',available:'متوفرة',reserved:'محجوزة',sold:'مباعة',archived:'مؤرشفة',archiveRare:'نادرة',gradeA:'درجة A',metalMerch:'ميتال ميرش',soldStamp:'مباعة / مؤرشفة',notAvailable:'هذه القطعة غير متاحة للحجز حالياً.',added:'أضيفت إلى قائمة الحجز.',removed:'تمت إزالة القطعة.',orderError:'تعذر تجهيز الطلب. حاول مجدداً.',nameRequired:'يرجى إدخال الاسم ورقم هاتف صحيح.',cartEmpty:'أضف قطعة واحدة على الأقل.',adminLoginDesc:'تسجيل دخول الإدارة.',noProducts:'لا توجد قطع في هذا التصنيف حالياً.',pieceCount:'قطعة',orderSent:'تم فتح واتساب برسالة الحجز. أرسل الرسالة لإكمال الطلب.',adminOnly:'يجب تسجيل الدخول بحساب الإدارة.'},
-en:{topline:'BASED IN BASRA · SHIPPING IRAQ WIDE',navArchive:'ARCHIVE',navDrops:'DROPS',navLookbook:'LOOKBOOK',navAbout:'ABOUT',heroEyebrow:'THE UNDERGROUND ARCHIVE / BASRA, IQ',heroDesc:'Rare thrift finds and dark streetwear. We hunt for pieces worth a place in the archive.',explore:'EXPLORE THE ARCHIVE',reserveWhatsApp:'RESERVE VIA WHATSAPP',heroMeta:'CURATED PIECES / LIMITED QUANTITIES',introTitle:"WE DON'T CHASE STOCK.<br><span>WE HUNT FOR PIECES.</span>",introText:'Every piece entering VOLDEN is selected with intention. Singular finds, details worth seeing, an archive that changes with every drop.',discoverArchive:'DISCOVER THE ARCHIVE ↗',archiveTitle:'THE ARCHIVE',archiveDesc:'Every piece has a number and a story. One piece. No duplicates.',all:'ALL',allRarity:'ALL CONDITIONS',loading:'Loading the archive…',archiveFoot:'NO MASS PRODUCTION. NO GUARANTEED RESTOCK.',dropDesc:'A new drop is being prepared. Stay close so you do not miss the next pieces.',followDrop:'FOLLOW THE NEXT DROP ↗',countdownNote:'Launch date is managed from the admin panel.',lookbookDesc:'Styling ideas from the archive. Singular pieces, a different presence.',liveTitle:"SEE IT BEFORE IT'S GONE.",liveDesc:'Drop announcements, live sessions and limited pieces on Instagram.',footerDesc:'Rare thrift pieces · dark streetwear',footerExplore:'EXPLORE',footerContact:'CONTACT',footerShipping:'DELIVERY',footerShippingText:'Based in Basra. Shipping across Iraq.',footerLimited:'Limited pieces — reservations are first come, availability confirmed by admin.',yourBag:'YOUR BAG',yourName:'YOUR NAME',phone:'PHONE NUMBER',governorate:'GOVERNORATE',address:'DELIVERY AREA / ADDRESS',total:'TOTAL',sendWhatsApp:'SEND RESERVATION VIA WHATSAPP ↗',checkoutNote:'A WhatsApp message will be prepared. Reservation is not confirmed until admin replies.',emptyBag:'Your reservation bag is empty.',quickReserve:'RESERVE THIS PIECE',addBag:'ADD TO BAG',viewDetails:'VIEW DETAILS',size:'SIZE',condition:'CONDITION',notes:'FABRIC NOTES',available:'Available',reserved:'Reserved',sold:'Sold',archived:'Archived',archiveRare:'Archive Rare',gradeA:'Grade A',metalMerch:'Metal Merch',soldStamp:'SOLD / ARCHIVED',notAvailable:'This piece is not available for reservation.',added:'Added to your bag.',removed:'Piece removed.',orderError:'Could not prepare the reservation. Try again.',nameRequired:'Enter your name and a valid phone number.',cartEmpty:'Add at least one piece.',adminLoginDesc:'Admin sign in.',noProducts:'No pieces in this category yet.',pieceCount:'pieces',orderSent:'WhatsApp opened. Send the message to complete your request.',adminOnly:'Sign in with an admin account.'}
-};
-const t=k=>words[S.lang][k]??k,fmt=n=>Number(n||0).toLocaleString('en-US')+' IQD',esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const title=p=>S.lang==='ar'&&p.name?p.name:(p.name_en||p.name||'VOLDEN PIECE'),img=p=>p.image_url||'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80';
-const rarity=r=>({archive_rare:t('archiveRare'),grade_a:t('gradeA'),metal_merch:t('metalMerch')}[r]||r),status=s=>t(s);
-function toast(m){$('#toast').textContent=m;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2600)}
-function lang(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';$('#langToggle').textContent=S.lang==='ar'?'EN':'عربي';$$('[data-i18n]').forEach(e=>{const v=t(e.dataset.i18n);if(v.includes('<br>'))e.innerHTML=v;else e.textContent=v});render();cartRender()}
-async function load(){if(live){const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error){console.error(error);S.products=[];$('#productGrid').innerHTML='<div class="empty-state">Archive connection error. Check Supabase setup.</div>';return}S.products=data||[]}else S.products=demo;render()}
-function render(){const list=S.products.filter(p=>(S.category==='all'||p.category===S.category)&&(S.rarity==='all'||p.rarity===S.rarity));$('#productCountLabel').textContent=list.length+' '+(S.lang==='ar'?'قطعة':'PIECES');$('#productGrid').innerHTML=list.length?list.map((p,i)=>'<article class="product-card '+(p.status!=='available'?'is-unavailable':'')+'" style="--delay:'+(i*55)+'ms"><button class="product-image" data-quick="'+esc(p.id)+'"><img loading="lazy" src="'+esc(img(p))+'" alt="'+esc(title(p))+'"><span class="product-code">'+esc(p.code||'VD-ARCHIVE')+'</span>'+(p.status!=='available'?'<span class="sold-overlay">'+t('soldStamp')+'</span>':'')+'<span class="quick-plus">↗</span></button><div class="product-info"><div class="product-type"><span>'+esc(p.category)+'</span><span>'+esc(rarity(p.rarity))+'</span></div><h3>'+esc(title(p))+'</h3><div class="product-meta"><span>'+t('size')+': '+esc(p.size||'—')+'</span><b>'+fmt(p.price)+'</b></div><div class="product-actions"><button class="mini-btn" data-quick="'+esc(p.id)+'">'+t('viewDetails')+'</button><button class="mini-btn mini-primary" data-add="'+esc(p.id)+'" '+(p.status!=='available'?'disabled':'')+'>'+t('addBag')+' +</button></div></div></article>').join(''):'<div class="empty-state">'+t('noProducts')+'</div>'}
-function overlay(){ $('#overlay').classList.add('show') }function close(){ $('#overlay').classList.remove('show');$('#cartDrawer').classList.remove('open');$('#quickModal').classList.remove('show');$('#adminModal').classList.remove('show') }
-function cartOpen(){overlay();$('#cartDrawer').classList.add('open')}
-function add(id){const p=S.products.find(x=>x.id===id);if(!p)return;if(p.status!=='available')return toast(t('notAvailable'));if(!S.cart.some(x=>x.id===id))S.cart.push(p);cartRender();toast(t('added'));cartOpen()}
-function cartRemove(id){S.cart=S.cart.filter(x=>x.id!==id);cartRender();toast(t('removed'))}
-function cartRender(){if(!$('#cartItems'))return;$('#cartItems').innerHTML=S.cart.length?S.cart.map(p=>'<div class="cart-item"><img src="'+esc(img(p))+'" alt=""><div><small>'+esc(p.code)+'</small><b>'+esc(title(p))+'</b><span>'+esc(p.size)+' · '+fmt(p.price)+'</span></div><button data-remove="'+esc(p.id)+'">×</button></div>').join():'<div class="empty-state">'+t('emptyBag')+'</div>';$('#cartCount').textContent=S.cart.length;$('#cartTotal').textContent=fmt(S.cart.reduce((a,p)=>a+Number(p.price),0))}
-function quick(id){const p=S.products.find(x=>x.id===id);if(!p)return;const pics=[p.image_url,...(p.gallery||[])].filter(Boolean);$('#quickContent').innerHTML='<div class="quick-gallery"><img id="quickHero" src="'+esc(pics[0]||img(p))+'" alt="'+esc(title(p))+'"><div class="quick-thumbs">'+pics.map((u,i)=>'<button data-image="'+esc(u)+'" class="'+(!i?'active':'')+'"><img src="'+esc(u)+'" alt=""></button>').join('')+'</div></div><div class="quick-info"><p class="eyebrow">'+esc(p.code)+' / '+esc(p.category)+'</p><h2>'+esc(title(p))+'</h2><strong class="quick-price">'+fmt(p.price)+'</strong><div class="quick-spec"><span>'+t('size')+'</span><b>'+esc(p.size)+'</b><span>'+t('condition')+'</span><b>'+rarity(p.rarity)+'</b><span>STATUS</span><b>'+status(p.status)+'</b></div><p class="quick-notes">'+esc(p.notes||'—')+'</p><button class="btn btn-primary full-btn" data-add="'+esc(p.id)+'" '+(p.status!=='available'?'disabled':'')+'>'+t('quickReserve')+' ↗</button></div>';overlay();$('#quickModal').classList.add('show')}
-async function reserve(){if(!S.cart.length)return toast(t('cartEmpty'));const name=$('#customerName').value.trim(),phone=$('#customerPhone').value.trim(),gov=$('#governorate').value,address=$('#customerAddress').value.trim();if(name.length<2||phone.replace(/\D/g,'').length<10)return toast(t('nameRequired'));const items=S.cart.map(p=>({product_id:p.id,code:p.code,name:p.name,name_en:p.name_en,size:p.size,price:Number(p.price)})),total=items.reduce((a,p)=>a+p.price,0),reference='VD-'+Date.now().toString().slice(-8);if(live){const {error}=await db.from('reservations').insert({reference,customer_name:name,phone,governorate:gov,address,items,total_iqd:total,status:'pending'});if(error){console.error(error);return toast(t('orderError'))}}const lines=['VOLDEN — RESERVATION','Reference: '+reference,'Name: '+name,'Phone: '+phone,'Governorate: '+gov,'Address: '+(address||'—'),'','PIECES:',...items.map(p=>'• '+p.code+' — '+(S.lang==='ar'?p.name:p.name_en||p.name)+' / '+p.size+' / '+fmt(p.price)),'','TOTAL: '+fmt(total),'Availability is confirmed by VOLDEN admin.'];window.open('https://wa.me/'+cfg.wa+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');S.cart=[];cartRender();close();toast(t('orderSent'))}
-function events(){
-$('#langToggle').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';localStorage.setItem('volden-lang',S.lang);lang()};$('#cartOpen').onclick=cartOpen;$('#heroWhatsApp').href='https://wa.me/'+cfg.wa+'?text='+encodeURIComponent('Hello VOLDEN, I would like to ask about the current archive.');$('#sendOrder').onclick=reserve;$('#overlay').onclick=close;$$('[data-close]').forEach(b=>b.onclick=close);
-$('#categoryFilters').onclick=e=>{const b=e.target.closest('[data-category]');if(!b)return;S.category=b.dataset.category;$$('.filter-chip').forEach(x=>x.classList.toggle('active',x===b));render()};$('#rarityFilter').onchange=e=>{S.rarity=e.target.value;render()};
-document.addEventListener('click',e=>{const q=e.target.closest('[data-quick]'),a=e.target.closest('[data-add]'),r=e.target.closest('[data-remove]'),im=e.target.closest('[data-image]');if(q)quick(q.dataset.quick);if(a)add(a.dataset.add);if(r)cartRemove(r.dataset.remove);if(im){$('#quickHero').src=im.dataset.image;$$('.quick-thumbs button').forEach(x=>x.classList.toggle('active',x===im))}});
-$('#menuToggle').onclick=()=>$('.desktop-nav').classList.toggle('mobile-open');$('#adminOpen').onclick=openAdmin;$('#loginForm').onsubmit=login;$('#logoutBtn').onclick=logout;$('#productForm').onsubmit=saveProduct;$('#resetProduct').onclick=resetForm;$('#adminProductList').onclick=productAction;$('#adminOrderList').onchange=orderAction;$$('.admin-tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('#settingsForm').onsubmit=saveSettings;
+function finishIntro() {
+  if (introDone) return;
+  introDone = true;
+  window.clearTimeout(introTimer);
+  intro.classList.add("is-leaving");
+  window.setTimeout(() => {
+    intro.hidden = true;
+    landing.hidden = false;
+    landing.focus?.({ preventScroll: true });
+  }, reducedMotion.matches ? 0 : 950);
 }
-async function openAdmin(){overlay();$('#adminModal').classList.add('show');$('#adminLogin').hidden=false;$('#adminPanel').hidden=true;$('#loginError').textContent='';if(!live){$('#loginError').textContent='Connect Supabase to activate the admin vault.';return}const {data}=await db.auth.getSession();if(data.session){S.user=data.session.user;await adminPanel()}}
-async function login(e){e.preventDefault();if(!live)return;const {data,error}=await db.auth.signInWithPassword({email:$('#adminEmail').value,password:$('#adminPassword').value});if(error){$('#loginError').textContent=error.message;return}S.user=data.user;await adminPanel()}
-async function adminPanel(){if(S.user?.app_metadata?.role!=='admin'){ $('#loginError').textContent=t('adminOnly');await db.auth.signOut();return}$('#adminLogin').hidden=true;$('#adminPanel').hidden=false;await adminProducts();await adminOrders();await loadSettings()}
-async function logout(){if(live)await db.auth.signOut();S.user=null;$('#adminPanel').hidden=true;$('#adminLogin').hidden=false}
-async function adminProducts(){const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error)return toast(error.message);$('#adminProductList').innerHTML=(data||[]).map(p=>'<div class="admin-row"><div><b>'+esc(p.code)+' · '+esc(p.name)+'</b><small>'+fmt(p.price)+' · '+esc(p.size)+' · '+esc(p.status)+'</small></div><div><button data-edit="'+p.id+'">EDIT</button><button data-delete="'+p.id+'">DELETE</button></div></div>').join()||'<p class="muted">No products yet.</p>'}
-function resetForm(){$('#productForm').reset();$('#editProductId').value='';$('#productError').textContent='';$('#saveProduct').textContent='SAVE PIECE'}
-async function saveProduct(e){e.preventDefault();if(!live)return;const id=$('#editProductId').value;let image_url=$('#pImage').value.trim(),file=$('#pImageFile').files?.[0];if(file){if(file.size>10*1024*1024)return $('#productError').textContent='Image max 10MB';const path=crypto.randomUUID()+'.'+(file.name.split('.').pop()||'jpg');const {error}=await db.storage.from('volden-products').upload(path,file,{contentType:file.type});if(error)return $('#productError').textContent=error.message;image_url=db.storage.from('volden-products').getPublicUrl(path).data.publicUrl}const payload={name:$('#pName').value.trim(),name_en:$('#pNameEn').value.trim(),price:Number($('#pPrice').value),size:$('#pSize').value.trim(),category:$('#pCategory').value,rarity:$('#pRarity').value,status:$('#pStatus').value,image_url,notes:$('#pNotes').value.trim(),gallery:$('#pGallery').value.split('\n').map(x=>x.trim()).filter(Boolean)};const {error}=id?await db.from('products').update(payload).eq('id',id):await db.from('products').insert(payload);if(error)return $('#productError').textContent=error.message;resetForm();await load();await adminProducts();toast('Piece saved.')}
-async function productAction(e){const ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(ed){const {data,error}=await db.from('products').select('*').eq('id',ed.dataset.edit).single();if(error)return toast(error.message);$('#editProductId').value=data.id;$('#pName').value=data.name||'';$('#pNameEn').value=data.name_en||'';$('#pPrice').value=data.price;$('#pSize').value=data.size;$('#pCategory').value=data.category;$('#pRarity').value=data.rarity;$('#pStatus').value=data.status;$('#pImage').value=data.image_url||'';$('#pNotes').value=data.notes||'';$('#pGallery').value=(data.gallery||[]).join('\n');$('#saveProduct').textContent='UPDATE PIECE'}if(del&&confirm('Delete this piece?')){const {error}=await db.from('products').delete().eq('id',del.dataset.delete);if(error)toast(error.message);else{await load();await adminProducts()}}}
-async function adminOrders(){const {data,error}=await db.from('reservations').select('*').order('created_at',{ascending:false}).limit(100);if(error)return $('#adminOrderList').textContent=error.message;$('#adminOrderList').innerHTML=(data||[]).map(o=>'<div class="admin-row order-row"><div><b>'+esc(o.reference)+' · '+esc(o.customer_name)+'</b><small>'+esc(o.phone)+' · '+esc(o.governorate)+' · '+fmt(o.total_iqd)+'</small></div><select data-order-status="'+o.id+'"><option value="pending" '+(o.status==='pending'?'selected':'')+'>PENDING</option><option value="confirmed" '+(o.status==='confirmed'?'selected':'')+'>CONFIRMED</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>COMPLETED</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>CANCELLED</option></select></div>').join()||'<p>No reservations yet.</p>'}
-async function orderAction(e){const s=e.target.closest('[data-order-status]');if(!s)return;const {error}=await db.from('reservations').update({status:s.value}).eq('id',s.dataset.orderStatus);toast(error?error.message:'Reservation updated.')}
-function tab(k){$$('.admin-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===k));$('#adminProducts').hidden=k!=='products';$('#adminOrders').hidden=k!=='orders';$('#adminSettings').hidden=k!=='settings';if(k==='orders')adminOrders()}
-async function loadSettings(){const {data}=await db.from('store_settings').select('*').eq('id',1).maybeSingle();if(data){S.drop=data.next_drop_at;$('#dropDate').value=data.next_drop_at?new Date(data.next_drop_at).toISOString().slice(0,16):'';$('#dropName').value=data.drop_name||'AFTER DARK'}countdown()}
-async function saveSettings(e){e.preventDefault();const next_drop_at=$('#dropDate').value?new Date($('#dropDate').value).toISOString():null,drop_name=$('#dropName').value.trim()||'AFTER DARK';const {error}=await db.from('store_settings').upsert({id:1,next_drop_at,drop_name});$('#settingsError').textContent=error?error.message:'Saved.';if(!error){S.drop=next_drop_at;countdown()}}
-function countdown(){if(!S.drop){['cdDays','cdHours','cdMins','cdSecs'].forEach(x=>$('#'+x).textContent='--');return}const d=new Date(S.drop)-Date.now();if(d<=0){$('#countdown').innerHTML='<b class="drop-live">THE DROP IS LIVE</b>';return}$('#cdDays').textContent=Math.floor(d/86400000);$('#cdHours').textContent=Math.floor(d%86400000/3600000);$('#cdMins').textContent=Math.floor(d%3600000/60000);$('#cdSecs').textContent=Math.floor(d%60000/1000)}
-async function init(){$('#year').textContent=new Date().getFullYear();events();lang();await load();setInterval(countdown,1000);if(live){const {data}=await db.auth.getSession();S.user=data.session?.user||null;db.auth.onAuthStateChange((_e,s)=>S.user=s?.user||null)}}
-init();
+
+if (reducedMotion.matches) {
+  finishIntro();
+} else {
+  introTimer = window.setTimeout(finishIntro, 5800);
+}
+skipIntro.addEventListener("click", finishIntro);
+
+enterSite.addEventListener("click", () => {
+  landing.hidden = true;
+  world.hidden = false;
+});
+
+const year = document.getElementById("year");
+if (year) year.textContent = String(new Date().getFullYear());
+
+function updateMusicButton(playing) {
+  trackPlaying = playing;
+  musicToggle.classList.toggle("is-playing", playing);
+  musicToggle.setAttribute("aria-pressed", String(playing));
+  musicToggle.setAttribute("aria-label", playing ? "Pause VOLDEN track" : "Play VOLDEN track");
+  musicLabel.textContent = playing ? "PAUSE TRACK" : "PLAY TRACK";
+  musicSubLabel.textContent = playing ? "NOW PLAYING" : "SOUND OFF";
+  musicState.textContent = playing ? "Ⅱ" : "＋";
+}
+
+musicToggle.addEventListener("click", async () => {
+  audioStatus.textContent = "";
+  if (trackPlaying) {
+    track.pause();
+    updateMusicButton(false);
+    return;
+  }
+  try {
+    const playback = track.play();
+    if (playback && typeof playback.then === "function") await playback;
+    updateMusicButton(true);
+  } catch (error) {
+    updateMusicButton(false);
+    audioStatus.textContent = "TRACK UNAVAILABLE — CHECK YOUR CONNECTION";
+  }
+});
+
+track.addEventListener("ended", () => updateMusicButton(false));
+track.addEventListener("pause", () => {
+  if (trackPlaying) updateMusicButton(false);
+});
+track.addEventListener("error", () => {
+  updateMusicButton(false);
+  audioStatus.textContent = "TRACK COULD NOT BE LOADED";
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && trackPlaying) {
+    track.pause();
+    updateMusicButton(false);
+  }
+});

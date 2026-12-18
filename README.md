@@ -1,29 +1,31 @@
-# VOLDEN — The Underground Archive
+# ⛧ 𝖛𝖔𝖑𝖉𝖊𝖓 ⛧
 
-A mobile-first bilingual Arabic/English archive storefront for rare thrift and dark streetwear. Based in Basra, shipping across Iraq.
+An independent, dark experimental visual-identity website for VOLDEN. This is a standalone art direction project — not a storefront, music platform, or product catalogue.
 
-## Stack
-- Vite + vanilla JavaScript
-- Supabase Auth, Postgres, Storage and Row Level Security
-- WhatsApp reservations: +964 782 596 0418
-- Vercel static deployment
+## Run locally
 
-## Local development
-1. Use Node.js 20.19+ or 22.12+.
-2. Copy `.env.example` to `.env`.
-3. Create a Supabase project and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-4. Run `supabase/schema.sql` in the Supabase SQL Editor.
-5. Create an admin user in Supabase Authentication and assign the trusted `app_metadata.role = admin` claim. Never use `user_metadata` for authorization.
-6. Run `npm install`, `npm run dev`; production build: `npm run build`.
+```sh
+npm install
+npm run dev
+```
 
-## Vercel
-Framework: Vite. Build command: `npm run build`. Output directory: `dist`. Add the two VITE Supabase environment variables, then redeploy.
+Create a production build with `npm run build`; preview it with `npm run preview`.
 
-## Operations
-- Products are one-of-one archive records. The catalogue without Supabase is illustrative demo content only.
-- Public checkout writes a pending reservation request, then opens WhatsApp. It does not automatically lock stock; VOLDEN admin confirms availability.
-- Admin can create/edit/delete products, upload images, update reservation statuses and set the next drop countdown.
-- Delivery fees and card payments are not processed. Publish privacy, delivery and returns policies before collecting real customer details.
+## Structure
 
-## Security
-Only the Supabase publishable key belongs in browser environment variables. Never expose a service-role key. RLS admin access checks the JWT `app_metadata` role.
+- `index.html` — semantic page content, SEO metadata, navigation, archive, identity system, and lightbox.
+- `src/styles.css` — responsive art direction, local fonts, motion, and reduced-motion styles.
+- `src/main.js` — intro, mobile navigation, scroll reveals, custom cursor, and accessible fullscreen gallery.
+- `public/assets/spider-web-original.jpg` — the exact supplied source photograph, preserved without redrawing or replacement.
+- `public/assets/archive/` — original monochrome visual experiments, optimized as WebP.
+- `public/assets/fonts/` — locally bundled, subset fonts and their OFL licenses.
+
+The opening uses the original photograph directly. The wordmark retains the exact Unicode string `⛧ 𝖛𝖔𝖑𝖉𝖊𝖓 ⛧`; Noto Sans Math supplies the mathematical bold Fraktur glyphs and Noto Sans Symbols supplies the inverted pentagram.
+
+## Deployment
+
+Vercel uses the included `vercel.json`: framework `vite`, build command `npm run build`, output directory `dist`. No environment variables, backend, database, or external image service is required.
+
+## Accessibility
+
+The site includes keyboard navigation, a focus-contained lightbox, Escape/arrow-key controls, visible focus states, semantic labels, a skip link, and reduced-motion support. The intro can be skipped at any time and is skipped automatically when reduced motion is requested.
