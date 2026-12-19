@@ -22,6 +22,17 @@ Create a production build with `npm run build`; preview it with `npm run preview
 
 The opening uses the original photograph directly. The wordmark retains the exact Unicode string `⛧ 𝖛𝖔𝖑𝖉𝖊𝖓 ⛧`; Noto Sans Math supplies the mathematical bold Fraktur glyphs and Noto Sans Symbols supplies the inverted pentagram.
 
+## Voice commands
+
+Use the microphone button in the audio panel to enable browser speech recognition. Microphone permission and a secure HTTPS connection are required; Chrome and Edge provide the most reliable support.
+
+Arabic commands:
+- **شغل الأغنية** — play the VOLDEN track.
+- **إيقاف الأغنية** — pause the track.
+- **افتح إنستغرام** — open the VOLDEN Instagram link.
+
+English transcripts such as `play song`, `stop song`, and `open instagram` are also understood. If a browser blocks an automatic new tab or audio playback, the panel shows a manual fallback instead of leaving the command in a failed state. Speech recognition may use the browser vendor's speech service and microphone permission.
+
 ## Deployment
 
 Vercel uses the included `vercel.json`: framework `vite`, build command `npm run build`, output directory `dist`. No environment variables, backend, database, or external image service is required.
