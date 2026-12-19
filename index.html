@@ -13,6 +13,7 @@
   <title>𝐕𝖔𝖑𝖉𝖊𝖓</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="/assets/spider-web-original.jpg" as="image" fetchpriority="high" />
+  <link rel="preload" href="/assets/fonts/volden-arabic.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/src/styles.css" />
   <script type="module" src="/src/main.js"></script>
 </head>
@@ -73,7 +74,7 @@
     <source src="https://od.lk/s/NDRfOTEwMTkyNjRfMDNib1Y/GjnmA4mFGXl9YPH04miO%2Bdpjz5uRCXTg.m4a" type="audio/mp4" />
   </audio>
 
-  <div class="music-player" id="musicPlayer">
+  <div class="music-player" id="musicPlayer" role="group" aria-label="VOLDEN audio and voice controls">
     <button class="music-button" id="musicToggle" type="button" aria-pressed="false" aria-label="Play VOLDEN track">
       <span class="music-button__icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <span class="music-button__labels"><b id="musicLabel">PLAY TRACK</b><small id="musicSubLabel">SOUND OFF</small></span>
@@ -84,7 +85,18 @@
       <input class="music-seek" id="musicSeek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through VOLDEN track" />
       <span class="music-time" id="musicDuration">0:00</span>
     </div>
+    <div class="voice-control" id="voiceControl">
+      <button class="voice-button" id="voiceToggle" type="button" aria-pressed="false" aria-label="Start voice commands" aria-describedby="voiceStatus">
+        <span class="voice-button__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"></path></svg>
+        </span>
+        <span class="voice-button__labels"><b id="voiceLabel">VOICE COMMANDS</b><small id="voiceSubLabel" dir="auto">أوامر صوتية</small></span>
+        <span class="voice-button__state" id="voiceState" aria-hidden="true">○</span>
+      </button>
+      <p class="voice-status" id="voiceStatus" role="status" aria-live="polite" dir="auto">أوامر صوتية جاهزة · شغل الأغنية · إيقافها · افتح إنستغرام</p>
+      <a class="voice-fallback" id="voiceInstagramFallback" href="https://www.instagram.com/volden.iq/" target="_blank" rel="noopener noreferrer" hidden>OPEN INSTAGRAM ↗</a>
+    </div>
+    <p class="audio-status" id="audioStatus" role="status" aria-live="polite"></p>
   </div>
-  <p class="audio-status" id="audioStatus" role="status" aria-live="polite"></p>
 </body>
 </html>
